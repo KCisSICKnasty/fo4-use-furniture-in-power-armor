@@ -1,3 +1,12 @@
+# Generated: the plugin and the archive (made from the game's own files - not for this repository)
 build/
+*.ba2
+*.esp
+
 __pycache__/
+*.pyc
 *.log
+
+# Nexus page material and release zips
+release/
+images/

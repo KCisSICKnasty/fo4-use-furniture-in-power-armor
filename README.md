@@ -1,53 +1,76 @@
-# Power Armor Furniture (рабочее название)
+# Use Furniture in Power Armor (Sit - Sleep - Craft)
 
-Мод для Fallout 4: в силовой броне можно пользоваться мебелью — сидеть на стульях, скамьях (в том числе
-церковных и у столов для пикника), диванах и табуретах, спать в кроватях и спальниках, работать за
-верстаками (оружие, броня, химия), готовить (костёр, вертел, плита, котелок) и пользоваться терминалом за
-столом со стулом.
+A Fallout 4 mod: use furniture without leaving your power armor. Sit on chairs, benches (church pews and picnic
+tables too), couches and stools; sleep in beds and sleeping bags; work at the weapons, armor and chemistry
+workbenches; cook (campfire, spit, stove, ground pot); use a desk terminal with a chair.
 
-Один плагин `PowerArmorFurniture.esp`, ESL-флаг (ESPFE, не занимает слот), мастер — только `Fallout4.esm`.
-Подходит для OG 1.10.163, NG 1.10.984 и AE 1.11.191: запись `PowerArmorRace` в этих версиях одинакова
-(отличается лишь порядок 28 атак). Несовместим с другими модами, которые меняют `PowerArmorRace`
-(побеждает тот, что ниже в списке).
+[Русская версия](README.ru.md)
 
-## Как устроено
+- One ESL-flagged plugin (`UseFurnitureInPowerArmor.esp`, takes no load order slot) and its archive
+  (`UseFurnitureInPowerArmor - Main.ba2`). Master: `Fallout4.esm` only.
+- Works on the original game (1.10.163), Next-Gen (1.10.984) and Anniversary (1.11.x): the `PowerArmorRace`
+  record is the same in all three (only the order of its 28 attacks differs).
+- Not compatible with other mods that edit `PowerArmorRace` (the one lower in the load order wins).
 
-Движок пускает расу к мебели, только если в Subgraph Data расы есть строка с ключевым словом этой мебели
-(`STKD`). Нет строки — `PlayerCharacter::ActivateReference` → `InteractionUtils::CollectInteractionData`
-ничего не находит для расы силовой брони, пробует человеческую и выводит `sPADisallowed`
-«Это действие невозможно совершить в силовой броне» (разобрано по коду 1.10.163 и перехватом Frida
-в запущенной игре). Своих анимаций для такой мебели у силовой брони нет, поэтому плагин берёт ванильные
-человеческие строки: из `HumanRaceSubGraphData` (00166729) все строки без ключевых слов актёра, роль 2
-(мебель), 3-е и 1-е лицо, с ключевыми словами из списка `KEYWORDS` в `build_pa_furniture.py`, и добавляет
-их к ванильной `PowerArmorRace` (0001D31E): 127 → 159 строк.
+## How it works
 
-| Группа | Ключевые слова |
+The engine lets a race use a piece of furniture only if the race's Subgraph Data has an entry with the furniture's
+keyword (`STKD`). With no such entry `PlayerCharacter::ActivateReference` -> `InteractionUtils::CollectInteractionData`
+finds nothing for the power armor race, tries the human race and shows `sPADisallowed` "You can't do that while in
+Power Armor" (traced in the 1.10.163 code and live with Frida). Power armor has no animations of its own for this
+furniture, so the plugin copies the vanilla human entries: every `HumanRaceSubGraphData` (00166729) entry without
+actor keywords, role 2 (furniture), 3rd and 1st person, whose target keywords include one of `KEYWORDS` in
+`build.py`, appended to the vanilla `PowerArmorRace` (0001D31E): 127 -> 159 entries.
+
+| Group | Keywords |
 |---|---|
-| сидение (21 строка) | `AnimFurnChairSitAnims`, `AnimFurnPraying`, `AnimFurnPicnicTable`, `AnimFurnChairWithTable`, `AnimFurnChairWithRadio`, `AnimFurnCouch`, `AnimFurnBarStool`, `AnimFurnStoolWithBar`, `AnimFurnEatingNoodles`, `AnimFurnGroundSitAnims`, `AnimFurnGroundSitSadAnims`, `AnimFurnNewspaperSitting` |
-| сон (2) | `AnimFurnBedAnims`, `AnimFurnFloorBedAnims` (спальники) |
-| работа (9) | `AnimFurnWorkbenchWeapons`, `AnimFurnWorkbenchArmorA`, `AnimFurnWorkbenchChemistryA`, `AnimFurnWoodCookingFire`, `AnimFurnWorkbenchCookingSpit`, `AnimFurnWorkbenchCookingStove`, `AnimFurnCookingGroundPot`, `AnimFurnDeskTerminalWithChair` |
+| sit (21 entries) | `AnimFurnChairSitAnims`, `AnimFurnPraying`, `AnimFurnPicnicTable`, `AnimFurnChairWithTable`, `AnimFurnChairWithRadio`, `AnimFurnCouch`, `AnimFurnBarStool`, `AnimFurnStoolWithBar`, `AnimFurnEatingNoodles`, `AnimFurnGroundSitAnims`, `AnimFurnGroundSitSadAnims`, `AnimFurnNewspaperSitting` |
+| sleep (2) | `AnimFurnBedAnims`, `AnimFurnFloorBedAnims` (sleeping bags) |
+| work (9) | `AnimFurnWorkbenchWeapons`, `AnimFurnWorkbenchArmorA`, `AnimFurnWorkbenchChemistryA`, `AnimFurnWoodCookingFire`, `AnimFurnWorkbenchCookingSpit`, `AnimFurnWorkbenchCookingStove`, `AnimFurnCookingGroundPot`, `AnimFurnDeskTerminalWithChair` |
 
-Всё, на чём в базовой игре и шести дополнениях может сидеть человек (168 видов мебели), теперь доступно и в
-силовой броне. Намеренно не добавлены: кресла парикмахера и хирурга (смена внешности), лежак Памяти и
-капсулы виртуальной реальности (сюжетные сцены), криокапсулы, кресла-экстракторы Института и кресло с
-дзета-лучом (Nuka-World), маркеры сцен для NPC.
+All 168 kinds of furniture a human can sit on in the base game and the six DLCs are covered. Left out on purpose:
+the barber and surgeon chairs (face editing), Memory Den loungers and VR pods (quest scenes), cryo pods, the
+Institute extractor chairs and the Zeta ray chair, NPC scene markers.
 
-Анимации человеческие, броня крупнее человека, поэтому возможны провалы в сиденье и руки в стороне от тела.
+### Animations
 
-## Сборка и установка
+The human clips played on the power armor rig move the wrong bones: both rigs share bones 0..91 by index, but the
+human 92..94 (`L_RibHelper`, `R_RibHelper`, `CamTarget`) are the power armor's `Back_Armor`, `Tank_Armor` and
+`Pauldron_Armor` (the shoulder plates flew 90 units off with the camera target), the clips carry human bone lengths
+(shins 32 units instead of 52) and the bind orientations of the rigs differ (thigh 72 degrees, foot 89). So for the
+3rd-person entries the build retargets the clips to the power armor rig (`tools/pa_retarget.py`), editing the
+spline control points of the vanilla `hkaSplineCompressedAnimation` data (`tools/hkanim.py`), no resampling:
+
+- rotation: each power armor bone points where the human bone points and keeps its own roll (the twist part of the
+  bind offset, `L_pa = T_parent^-1 * L_human * T_bone`, exact on the control points);
+- translation: power armor bone lengths; the hips, the camera and the camera target lifted by the power armor's
+  extra hip height (20.5 units), so the feet stay on the floor and the 3rd-person camera is not inside the helmet;
+- the rib helper tracks hold the back plate and tank at rest; the camera target track is rebound to the power
+  armor's `CamTarget`.
+
+The copies go to `Actors\PowerArmor\Animations\UseFurniture\...` and the entries' animation folders (`SAPT`) point
+there, so humans keep the vanilla clips. Each moved subgraph gets its `Meshes\AnimTextData` files
+(`tools/animtext.py`): the subgraph id is `BSCRC32(SAPT) << 32 | BSCRC32(lower(SGNM))`, with several folders joined
+by `|` and lower-cased (`BSSubBehaviorUtils::CreateID`; checked on all 2601 human entries). 1st-person entries keep
+the human clips.
+
+Power armor is bigger than a human: on some chairs it sinks into armrests or sits a little above the seat.
+
+Beds: the game never lays the player down in a bed, in power armor or not. For the player `TESFurniture::Activate`
+opens the sleep menu at once (`SleepWaitMenu::ToggleOpenSleepWaitMenu`), and sleeping (`PlayerCharacter::Sleep`)
+does not use the furniture. The bed entries are needed so that the menu opens instead of the "can't do that" message.
+
+## Building
 
 ```
-python build_pa_furniture.py
+python build.py [--data "<game>\Data"] [--out build]
 ```
 
-Читает `D:\Games\Fallout 4\data\Fallout4.esm`, пишет `build\PowerArmorFurniture.esp` и проверяет, что все
-графы и папки анимаций есть в `Fallout4 - Animations.ba2` (ключи `--esm`, `--ba2`, `--out`).
-Установка — скопировать плагин в `Data` и включить; при закрытой игре.
+Reads `Fallout4.esm` and `Fallout4 - Animations.ba2` from the game's `Data` folder and writes
+`build\UseFurnitureInPowerArmor.esp` and `build\UseFurnitureInPowerArmor - Main.ba2` (version 1 general archive,
+`tools/ba2.py`). Nothing from the game is stored in this repository: the archive is made from your own game files.
+`python tools/package.py 1.0.0` makes the release zip. `tools/make_dev_profile.py` sets up the MO2 test profile.
 
-## История
+## License
 
-- 2026-12-20: собран и поставлен в основную игру (`D:\Games\Fallout 4`) вместо `UnrestrictivePowerArmor.esp`
-  (тот выключен в Plugins.txt и возвращён к оригиналу, копии списков — `*.bak-<дата>`). Предшественник —
-  личный патч чужого мода в `..\fo4-upa-sit` (на Nexus его выкладывать нельзя: автор не дал разрешений).
-  Этот плагин собран только из `Fallout4.esm`.
-- 2026-12-20: проверен в dev-игре (профиль MO2 «PA Furniture Test», UPA выключен, `tools\make_dev_profile.py`), отель «Рексфорд»: в силовой броне сел на шезлонг `NPCChaiseMemoryLoungeSit01` и диван `NpcCouchFederalistSit01` — перехват: для расы силовой брони найдено по 5 взаимодействий. Виктор: «всё работает». Предмет, поставленный `placeatme`, встаёт под игрока (расстояние и направление консоль не берёт) и уходит в землю — без подсказки «Сесть»; проверять на настоящей мебели.
+[The Unlicense](LICENSE) (the code). The archive the build makes holds data derived from Bethesda's game files.
