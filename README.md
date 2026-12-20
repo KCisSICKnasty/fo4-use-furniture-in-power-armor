@@ -69,7 +69,7 @@ python build.py [--data "<game>\Data"] [--out build]
 Reads `Fallout4.esm` and `Fallout4 - Animations.ba2` from the game's `Data` folder and writes
 `build\UseFurnitureInPowerArmor.esp` and `build\UseFurnitureInPowerArmor - Main.ba2` (version 1 general archive,
 `tools/ba2.py`). Nothing from the game is stored in this repository: the archive is made from your own game files.
-`python tools/package.py 1.0.0` makes the release zip. `tools/make_dev_profile.py` sets up the MO2 test profile.
+`python tools/package.py 1.0.0` makes the release zip. `tools/make_dev_profile.py` sets up the MO2 test profile, `tools/gen_banner.py` makes the Nexus header from screenshots in `images/`.
 
 ## License
 
