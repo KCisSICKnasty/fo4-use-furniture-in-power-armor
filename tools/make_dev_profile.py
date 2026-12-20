@@ -1,8 +1,8 @@
 """Dev test setup (MO2 of D:\\Games\\Fallout 4 Dev, MO2 must be closed):
-- MO2 mod "Power Armor Furniture (dev)" = build\\PowerArmorFurniture.esp (refreshed on every run);
+- MO2 mod "Use Furniture in Power Armor (dev)" = build\\UseFurnitureInPowerArmor.esp (refreshed on every run);
 - profile "PA Furniture Test" = copy of "AutoMedic Test" (bAlwaysActive=1, LocalSaves, Quicksave0 where the
-  player stands in power armor), mods on: Remote Input (dev), Fix - DLC01 Track Loop, Power Armor Furniture (dev);
-  UnrestrictivePowerArmor.esp off, PowerArmorFurniture.esp on.
+  player stands in power armor), mods on: Remote Input (dev), Fix - DLC01 Track Loop, Use Furniture in Power Armor (dev);
+  UnrestrictivePowerArmor.esp off, UseFurnitureInPowerArmor.esp on.
 usage: python tools/make_dev_profile.py
 """
 import os
@@ -12,10 +12,11 @@ import subprocess
 MO2 = r'D:\Games\MO2 Fallout 4 Dev'
 SRC = 'AutoMedic Test'
 DST = 'PA Furniture Test'
-MOD = 'Power Armor Furniture (dev)'
-PLUGIN = 'PowerArmorFurniture.esp'
+MOD = 'Use Furniture in Power Armor (dev)'
+PLUGIN = 'UseFurnitureInPowerArmor.esp'
+ARCHIVE = 'UseFurnitureInPowerArmor - Main.ba2'
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ON = ['Power Armor Furniture (dev)', 'Remote Input (dev)', 'Fix - DLC01 Track Loop']
+ON = ['Use Furniture in Power Armor (dev)', 'Remote Input (dev)', 'Fix - DLC01 Track Loop']
 
 
 def main():
@@ -24,6 +25,12 @@ def main():
     mod_dir = os.path.join(MO2, 'mods', MOD)
     os.makedirs(mod_dir, exist_ok=True)
     shutil.copy2(os.path.join(HERE, 'build', PLUGIN), os.path.join(mod_dir, PLUGIN))
+    archive = os.path.join(HERE, 'build', ARCHIVE)
+    if os.path.exists(archive):
+        shutil.copy2(archive, os.path.join(mod_dir, ARCHIVE))
+    loose = os.path.join(mod_dir, 'Meshes')          # loose test files would override the archive
+    if os.path.isdir(loose):
+        shutil.rmtree(loose)
     meta = os.path.join(mod_dir, 'meta.ini')
     if not os.path.exists(meta):
         open(meta, 'w', encoding='utf-8').write('[General]\nmodid=0\nversion=0.1.0\ncomments=fo4-pa-furniture build\n')
