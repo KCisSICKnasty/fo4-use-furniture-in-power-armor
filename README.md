@@ -2,7 +2,8 @@
 
 A Fallout 4 mod: use furniture without leaving your power armor. Sit on chairs, benches (church pews and picnic
 tables too), couches and stools; sleep in beds and sleeping bags; work at the weapons, armor and chemistry
-workbenches; cook (campfire, spit, stove, ground pot); use a desk terminal with a chair.
+workbenches; cook (campfire, spit, stove, ground pot); use a desk terminal with a chair; lie in the Memory Den
+loungers (the quest memories included).
 
 [Русская версия](README.ru.md)
 
@@ -20,17 +21,28 @@ finds nothing for the power armor race, tries the human race and shows `sPADisal
 Power Armor" (traced in the 1.10.163 code and live with Frida). Power armor has no animations of its own for this
 furniture, so the plugin copies the vanilla human entries: every `HumanRaceSubGraphData` (00166729) entry without
 actor keywords, role 2 (furniture), 3rd and 1st person, whose target keywords include one of `KEYWORDS` in
-`build.py`, appended to the vanilla `PowerArmorRace` (0001D31E): 127 -> 159 entries.
+`build.py`, appended to the vanilla `PowerArmorRace` (0001D31E): 127 -> 165 entries.
 
 | Group | Keywords |
 |---|---|
-| sit (21 entries) | `AnimFurnChairSitAnims`, `AnimFurnPraying`, `AnimFurnPicnicTable`, `AnimFurnChairWithTable`, `AnimFurnChairWithRadio`, `AnimFurnCouch`, `AnimFurnBarStool`, `AnimFurnStoolWithBar`, `AnimFurnEatingNoodles`, `AnimFurnGroundSitAnims`, `AnimFurnGroundSitSadAnims`, `AnimFurnNewspaperSitting` |
+| sit (22 entries) | `AnimFurnChairSitAnims`, `AnimFurnPraying`, `AnimFurnPicnicTable`, `AnimFurnChairWithTable`, `AnimFurnChairWithRadio`, `AnimFurnCouch`, `AnimFurnBarStool`, `AnimFurnStoolWithBar`, `AnimFurnEatingNoodles`, `AnimFurnGroundSitAnims`, `AnimFurnGroundSitSadAnims`, `AnimFurnNewspaperSitting`, `AnimFurnExtractorChair` (Cait's chair in Vault 95, the Hubologists' Zeta ray chair in Nuka-World) |
 | sleep (2) | `AnimFurnBedAnims`, `AnimFurnFloorBedAnims` (sleeping bags) |
+| lounge (5) | `AnimFurnMemoryLounge`, `AnimFurnMemoryLoungeInstantEnter` (Memory Den), `AnimFurnCryoPodFurniture` (Vault 111) |
 | work (9) | `AnimFurnWorkbenchWeapons`, `AnimFurnWorkbenchArmorA`, `AnimFurnWorkbenchChemistryA`, `AnimFurnWoodCookingFire`, `AnimFurnWorkbenchCookingSpit`, `AnimFurnWorkbenchCookingStove`, `AnimFurnCookingGroundPot`, `AnimFurnDeskTerminalWithChair` |
 
-All 168 kinds of furniture a human can sit on in the base game and the six DLCs are covered. Left out on purpose:
-the barber and surgeon chairs (face editing), Memory Den loungers and VR pods (quest scenes), cryo pods, the
-Institute extractor chairs and the Zeta ray chair, NPC scene markers.
+All 168 kinds of furniture a human can sit on in the base game and the six DLCs are covered, and the loungers and
+pods a human can lie in. Notes:
+
+- Memory Den: the quests let the player activate the lounger and then put the player into it by script
+  (`Activate(player, True)`, `MQ202`, `FFGoodneighbor01`); the way back is the "instant enter" lounger (`MQ203Script`,
+  fixed waits). With the entries the memories can be visited in power armor. Getting out of the armor inside a memory
+  leaves the frame in the memory cell.
+- Cryo pods: in Vault 111 after the prologue the frozen pods block activation (`CryopodPostWarScript`, only the
+  player's comments) and hold the dwellers; only the player's own pod has no script.
+- The Creation Club VR pods use the Memory Den keyword, but their script refuses the player in power armor by itself
+  (`VRWorkshopLoungerTravelScript.CanPlayerEnterPod`, `IsInPowerArmor()`).
+- Left out: the barber and surgeon chairs (`AnimFurnBarberChair`): they open the face editor while the player's race is
+  the power armor race; NPC-only markers and scene furniture.
 
 ### Animations
 

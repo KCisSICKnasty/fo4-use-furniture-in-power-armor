@@ -56,6 +56,12 @@ KEYWORDS = {
         'AnimFurnGroundSitAnims',
         'AnimFurnGroundSitSadAnims',
         'AnimFurnNewspaperSitting',
+        'AnimFurnExtractorChair',     # Cait's chair in Vault 95, the Hubologists' Zeta ray chairs (Nuka-World)
+    ],
+    'lounge': [
+        'AnimFurnMemoryLounge',              # Memory Den loungers (also the CC VR pods: their script refuses PA)
+        'AnimFurnMemoryLoungeInstantEnter',  # the lounger the memory sequences put the player back into
+        'AnimFurnCryoPodFurniture',          # Vault 111 cryo pods
     ],
     'sleep': [
         'AnimFurnBedAnims',           # beds
