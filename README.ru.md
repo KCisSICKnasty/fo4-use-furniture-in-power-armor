@@ -3,7 +3,7 @@
 Мод для Fallout 4: мебелью можно пользоваться, не вылезая из силовой брони. Сидеть на стульях, скамьях (в том
 числе церковных и у столов для пикника), диванах и табуретах; спать в кроватях и спальниках; работать за
 верстаками для оружия, брони и химии; готовить (костёр, вертел, плита, котелок); пользоваться терминалом за
-столом со стулом; ложиться в кресла Дома воспоминаний (и в сюжетных воспоминаниях тоже).
+столом со стулом; ложиться в кресла Дома воспоминаний (и в сюжетных воспоминаниях тоже); пить из водяных колонок.
 
 [English version](README.md)
 
@@ -21,24 +21,26 @@
 совершить в силовой броне» (разобрано по коду 1.10.163 и перехватом Frida в запущенной игре). Своих анимаций для
 такой мебели у силовой брони нет, поэтому плагин берёт ванильные человеческие строки: из `HumanRaceSubGraphData`
 (00166729) все строки без ключевых слов актёра, роль 2 (мебель), 3-е и 1-е лицо, с ключевыми словами из
-`KEYWORDS` в `build.py`, и добавляет их к ванильной `PowerArmorRace` (0001D31E): 127 → 165 строк.
+`KEYWORDS` в `build.py`, и добавляет их к ванильной `PowerArmorRace` (0001D31E): 127 → 164 строки.
 
 | Группа | Ключевые слова |
 |---|---|
-| сидение (22 строки) | `AnimFurnChairSitAnims`, `AnimFurnPraying`, `AnimFurnPicnicTable`, `AnimFurnChairWithTable`, `AnimFurnChairWithRadio`, `AnimFurnCouch`, `AnimFurnBarStool`, `AnimFurnStoolWithBar`, `AnimFurnEatingNoodles`, `AnimFurnGroundSitAnims`, `AnimFurnGroundSitSadAnims`, `AnimFurnNewspaperSitting`, `AnimFurnExtractorChair` (кресло Кейт в Убежище 95, кресло с дзета-лучом хабологов в Нука-Уорлде) |
+| сидение (21 строка) | `AnimFurnChairSitAnims`, `AnimFurnPraying`, `AnimFurnPicnicTable`, `AnimFurnChairWithTable`, `AnimFurnChairWithRadio`, `AnimFurnCouch`, `AnimFurnBarStool`, `AnimFurnStoolWithBar`, `AnimFurnEatingNoodles`, `AnimFurnGroundSitAnims`, `AnimFurnGroundSitSadAnims`, `AnimFurnNewspaperSitting` |
 | сон (2) | `AnimFurnBedAnims`, `AnimFurnFloorBedAnims` (спальники) |
-| лежаки (5) | `AnimFurnMemoryLounge`, `AnimFurnMemoryLoungeInstantEnter` (Дом воспоминаний), `AnimFurnCryoPodFurniture` (Убежище 111) |
-| работа (9) | `AnimFurnWorkbenchWeapons`, `AnimFurnWorkbenchArmorA`, `AnimFurnWorkbenchChemistryA`, `AnimFurnWoodCookingFire`, `AnimFurnWorkbenchCookingSpit`, `AnimFurnWorkbenchCookingStove`, `AnimFurnCookingGroundPot`, `AnimFurnDeskTerminalWithChair` |
+| лежаки (3) | `AnimFurnMemoryLounge`, `AnimFurnMemoryLoungeInstantEnter` (Дом воспоминаний) |
+| работа (11) | `AnimFurnWorkbenchWeapons`, `AnimFurnWorkbenchArmorA`, `AnimFurnWorkbenchChemistryA`, `AnimFurnWoodCookingFire`, `AnimFurnWorkbenchCookingSpit`, `AnimFurnWorkbenchCookingStove`, `AnimFurnCookingGroundPot`, `AnimFurnDeskTerminalWithChair`, `AnimFurnWaterPump` (питьё) |
 
-Охвачено всё, на чём в базовой игре и шести дополнениях может сидеть человек (168 видов мебели), и кресла и
-капсулы, в которые человек может лечь. Подробности:
+Охвачено всё, на чём в базовой игре и шести дополнениях может сидеть человек (168 видов мебели). Подробности
+(проверено в игре 21.12.2026 в силовой броне, с трассировкой `PlayerCharacter::ActivateReference` через Frida):
 
 - Дом воспоминаний: квесты дают игроку активировать кресло, а потом сажают его скриптом (`Activate(player, True)`,
   `MQ202`, `FFGoodneighbor01`); назад — через кресло «мгновенной посадки» (`MQ203Script`, ожидания по таймеру). Со
   строками в воспоминания можно идти в силовой броне. Если вылезти из брони внутри воспоминания, каркас останется в
   ячейке воспоминания.
-- Криокапсулы: в Убежище 111 после пролога замороженные капсулы блокируют активацию (`CryopodPostWarScript`, только
-  реплики игрока) и заняты жителями; без скрипта только своя капсула игрока.
+- Водяные колонки: пить можно в силовой броне (`AnimFurnWaterPump`, 1-е и 3-е лицо).
+- Игроку недоступны даже без силовой брони, поэтому не добавлены: кресло Кейт в Убежище 95 (`AnimFurnExtractorChair`:
+  активация до движка не доходит; у кресла с дзета-лучом хабологов то же ключевое слово, не проверялось), криокапсулы Убежища 111 после пролога
+  (замороженные блокируют активацию в `CryopodPostWarScript`, своя капсула игрока тоже отказывает).
 - VR-капсулы Creation Club используют ключевое слово Дома воспоминаний, но их скрипт сам не пускает игрока в силовой
   броне (`VRWorkshopLoungerTravelScript.CanPlayerEnterPod`, `IsInPowerArmor()`).
 - Не добавлены: кресла парикмахера и хирурга (`AnimFurnBarberChair`): они открывают редактор внешности, а раса
