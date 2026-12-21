@@ -12,6 +12,9 @@ loungers (the quest memories included); drink from water pumps.
 - Works on the original game (1.10.163), Next-Gen (1.10.984) and Anniversary (1.11.x): the `PowerArmorRace`
   record is the same in all three (only the order of its 28 attacks differs).
 - Not compatible with other mods that edit `PowerArmorRace` (the one lower in the load order wins).
+- Power armor from mods works too: `PowerArmor::SwitchToPowerArmor` always gives the wearer the race of the
+  `PowerArmorRace` default object, whatever pieces are on the frame. Furniture from mods works if it uses the
+  vanilla furniture keywords (the table below).
 
 ## How it works
 
